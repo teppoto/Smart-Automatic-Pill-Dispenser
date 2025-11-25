@@ -14,7 +14,33 @@ void main() {
     gpio_set_dir(IN3, GPIO_OUT);
     gpio_set_dir(IN4, GPIO_OUT);
 
-    while (true) {
+    gpio_init(SW1);
+    gpio_pull_up(SW1);
 
+    int state = 1;
+
+    while (true) {
+        switch (state) {
+            case 1:
+                leds_on(true);
+                leds_on(false);
+                if (pressed(SW1)) {
+                    while (gpio_get(SW1));
+                    calibrate();
+                    leds_on(true);
+                    state = 2;
+                }
+                break;
+            case 2:
+                if (pressed(SW1)) {
+                    while (gpio_get(SW1));
+                    leds_on(false);
+                    state = 3;
+                }
+                break;
+            case 3:
+                // Turn every 30sec
+                break;
+        }
     }
 }

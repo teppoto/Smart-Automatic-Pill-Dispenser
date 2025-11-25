@@ -52,3 +52,29 @@ int calibrate() {
     average_steps = average_steps / revolusions;
     return average_steps;
 }
+
+bool pressed(const uint pin) {
+    int press = 0;
+    int release = 0;
+    while(press < 3 && release < 3) {
+        if(!gpio_get(pin)) {
+            press++;
+            release = 0;
+        }
+        else {
+            release++;
+            press = 0;
+        }
+        sleep_ms(1);
+    }
+    if(press > release) return true;
+    else return false;
+}
+
+void leds_on(bool state) {
+    for (int i = 20; i<=22; i++) {
+        if (state == true) gpio_put(i, true);
+        else gpio_put(i, false);
+    }
+    sleep_ms(1000);
+}

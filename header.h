@@ -9,6 +9,8 @@
 #define IN3 6
 #define IN4 13
 
+#define SW1 8
+
 
 
 #define COIL_COUNT 4
@@ -16,3 +18,5 @@
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 int calibrate();
+bool pressed(const uint pin);
+void leds_on(bool state);
