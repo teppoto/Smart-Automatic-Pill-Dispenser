@@ -17,6 +17,6 @@
 #define MOTOR_SPEED 2
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
-int calibrate();
+void calibrate();
 bool pressed(const uint pin);
 void leds_on(bool state);

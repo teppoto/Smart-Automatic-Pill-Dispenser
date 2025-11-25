@@ -29,7 +29,7 @@ void turn_one_step(int dir) {
     sleep_ms(MOTOR_SPEED);
 }
 
-int calibrate() {
+void calibrate() {
     int revolusions = 0;
     int average_steps = 0;
     bool is_in_fall = true;
@@ -50,7 +50,6 @@ int calibrate() {
         else if (gpio_get(OPT_FORK) != 0) is_in_fall = false;
     }
     average_steps = average_steps / revolusions;
-    return average_steps;
 }
 
 bool pressed(const uint pin) {

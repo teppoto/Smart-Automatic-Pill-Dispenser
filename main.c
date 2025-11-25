@@ -17,6 +17,13 @@ void main() {
     gpio_init(SW1);
     gpio_pull_up(SW1);
 
+    gpio_init(20);
+    gpio_init(21);
+    gpio_init(22);
+    gpio_set_dir(20, GPIO_OUT);
+    gpio_set_dir(21, GPIO_OUT);
+    gpio_set_dir(22, GPIO_OUT);
+
     int state = 1;
 
     while (true) {
