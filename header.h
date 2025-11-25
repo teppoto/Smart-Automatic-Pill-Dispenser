@@ -14,10 +14,12 @@
 
 
 #define COIL_COUNT 4
-#define MOTOR_SPEED 1
+#define MOTOR_SPEED 2
 
 #define EIGHT_OF_REVOLUTION 8
 #define REDUCTION_GEARING 64
+#define TO_SEC 1000000
+#define DISPENS_TIME 5 // Seconds
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();

@@ -39,7 +39,7 @@ void calibrate() {
         turn_one_step(1);
     }
 
-    while (revolusions < 3) {
+    while (revolusions < 2) {
         turn_one_step(1);
         average_steps++;
 
