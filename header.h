@@ -1,2 +1,18 @@
+#include <stdio.h>
+#include "pico/stdlib.h"
+
+// GPIO PINS
+// MOTOR
+#define OPT_FORK 28
+#define IN1 2
+#define IN2 3
+#define IN3 6
+#define IN4 13
 
 
+
+#define COIL_COUNT 4
+#define MOTOR_SPEED 2
+
+void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
+int calibrate();
