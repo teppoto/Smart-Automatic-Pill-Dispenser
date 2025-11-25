@@ -14,7 +14,7 @@
 
 
 #define COIL_COUNT 4
-#define MOTOR_SPEED 2
+#define MOTOR_SPEED 1
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();

@@ -13,6 +13,7 @@ static const int step[8][COIL_COUNT] = {
 
 void turn_one_step(int dir) {
     static int phase = 0;
+
     if (dir == 1) {
         if (phase == 7) phase = 0;
         else phase++;

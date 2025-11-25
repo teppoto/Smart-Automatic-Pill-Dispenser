@@ -5,6 +5,10 @@ void main() {
     // Initialize chosen serial port
     stdio_init_all();
 
+    gpio_init(OPT_FORK);
+    gpio_set_dir(OPT_FORK, GPIO_IN);
+    gpio_pull_up(OPT_FORK);
+
     gpio_init(IN1);
     gpio_init(IN2);
     gpio_init(IN3);
@@ -32,7 +36,7 @@ void main() {
                 leds_on(true);
                 leds_on(false);
                 if (pressed(SW1)) {
-                    while (gpio_get(SW1));
+                    while (pressed(SW1));
                     calibrate();
                     leds_on(true);
                     state = 2;
@@ -40,7 +44,7 @@ void main() {
                 break;
             case 2:
                 if (pressed(SW1)) {
-                    while (gpio_get(SW1));
+                    while (pressed(SW1));
                     leds_on(false);
                     state = 3;
                 }
