@@ -1,32 +1,8 @@
 #include "header.h"
-
-
+volatile bool pill_dropped = false;
 void main() {
     // Initialize chosen serial port
-    stdio_init_all();
-
-    gpio_init(OPT_FORK);
-    gpio_set_dir(OPT_FORK, GPIO_IN);
-    gpio_pull_up(OPT_FORK);
-
-    gpio_init(IN1);
-    gpio_init(IN2);
-    gpio_init(IN3);
-    gpio_init(IN4);
-    gpio_set_dir(IN1, GPIO_OUT);
-    gpio_set_dir(IN2, GPIO_OUT);
-    gpio_set_dir(IN3, GPIO_OUT);
-    gpio_set_dir(IN4, GPIO_OUT);
-
-    gpio_init(SW1);
-    gpio_pull_up(SW1);
-
-    gpio_init(20);
-    gpio_init(21);
-    gpio_init(22);
-    gpio_set_dir(20, GPIO_OUT);
-    gpio_set_dir(21, GPIO_OUT);
-    gpio_set_dir(22, GPIO_OUT);
+    init();
 
     int state = 1;
 
@@ -35,10 +11,12 @@ void main() {
             case 1:
                 leds_on(true);
                 leds_on(false);
+
                 if (pressed(SW1)) {
                     while (pressed(SW1));
-                    calibrate();
                     leds_on(true);
+                    printf("state 2");
+                    calibrate();
                     state = 2;
                 }
                 break;
@@ -50,7 +28,13 @@ void main() {
                 }
                 break;
             case 3:
+                int pills = 0;
                 // Turn every 30sec
+                //kääntyy
+                printf("case 3 blink 5");
+                if (!pill_dropped) blink_5();
+                else pills++;
+                state = 1;
                 break;
         }
     }

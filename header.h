@@ -12,6 +12,7 @@
 #define SW1 8
 
 
+
 #define COIL_COUNT 4
 #define MOTOR_SPEED 1
 
@@ -22,4 +23,8 @@ void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();
 bool pressed(const uint pin);
 void leds_on(bool state);
+void init(void);
+void irq_handler(void);
+void blink_5(void);
+extern volatile bool pill_dropped;
 void run_eight();

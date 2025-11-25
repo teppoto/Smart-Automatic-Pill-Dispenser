@@ -1,5 +1,4 @@
 #include "header.h"
-
 static const int step[8][COIL_COUNT] = {
     {1, 0, 0, 0},
     {1, 1, 0, 0},
@@ -79,10 +78,59 @@ void leds_on(bool state) {
     sleep_ms(1000);
 }
 
+void blink_5(void) {
+    for (int i = 0; i < 5; i++) {
+        gpio_put(20, true);
+        gpio_put(21, true);
+        gpio_put(22, true);
+        sleep_ms(1000);
+        gpio_put(20, false);
+        gpio_put(21, false);
+        gpio_put(22, false);
+        sleep_ms(1000);
+    }
+}
+
+
+void irq_handler(void) {
+    pill_dropped = true;
+}
+
 void run_eight() {
     int steps = REDUCTION_GEARING * EIGHT_OF_REVOLUTION;
 
     for (int i = 0; i < steps; i++) {
         turn_one_step(1);
     }
+}
+
+void init(void) {
+    stdio_init_all();
+
+    gpio_init(OPT_FORK);
+    gpio_set_dir(OPT_FORK, GPIO_IN);
+    gpio_pull_up(OPT_FORK);
+
+    gpio_init(IN1);
+    gpio_init(IN2);
+    gpio_init(IN3);
+    gpio_init(IN4);
+    gpio_set_dir(IN1, GPIO_OUT);
+    gpio_set_dir(IN2, GPIO_OUT);
+    gpio_set_dir(IN3, GPIO_OUT);
+    gpio_set_dir(IN4, GPIO_OUT);
+    gpio_init(27);
+    gpio_set_dir(27, GPIO_IN);
+    gpio_pull_up(27);
+
+    gpio_init(SW1);
+    gpio_pull_up(SW1);
+
+    gpio_init(20);
+    gpio_init(21);
+    gpio_init(22);
+    gpio_set_dir(20, GPIO_OUT);
+    gpio_set_dir(21, GPIO_OUT);
+    gpio_set_dir(22, GPIO_OUT);
+    gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
 }
