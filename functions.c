@@ -78,3 +78,11 @@ void leds_on(bool state) {
     }
     sleep_ms(1000);
 }
+
+void run_eight() {
+    int steps = REDUCTION_GEARING * EIGHT_OF_REVOLUTION;
+
+    for (int i = 0; i < steps; i++) {
+        turn_one_step(1);
+    }
+}
