@@ -9,6 +9,7 @@ int main()
     int state = 1;
     float next_dispens = 0;
     int turns = 0;
+    int pills = 0;
 
     while (true)
     {
@@ -29,6 +30,8 @@ int main()
             printf("State 2: Waiting to dispense\n");
             if (pressed(SW1))
             {
+                turns = 0;
+                pills = 0;
                 leds_on(false);
                 state = 3;
                 run_eight();
@@ -36,12 +39,10 @@ int main()
             }
             break;
         case 3:
-            int pills = 0;
-            turns = 0;
             // Turn every 30sec
             if (next_dispens < (float)time_us_64() / TO_SEC)
             {
-                printf("State 3: Dispensing cycle\n");
+                printf("\nState 3: Dispensing cycle\n");
                 run_eight();
                 turns++;
                 next_dispens = (float)time_us_64() / TO_SEC + DISPENS_TIME;
@@ -56,12 +57,16 @@ int main()
                     pills++;
                 }
                 pill_dropped = false;
+                printf("Total pills dropped: %d\n", pills);
             }
             if (turns == 7)
             {
                 printf("State 3: Max turns reached, returning to state 1\n");
                 state = 1;
-                break;
+                if (pills < 7)
+                {
+                    printf("Missing pills! Dropped %d out of 7 pills\n", pills);
+                }
             }
             break;
         }
