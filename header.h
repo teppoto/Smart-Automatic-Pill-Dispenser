@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
+#include <string.h>
 
 // GPIO PINS
 // MOTOR
@@ -30,3 +31,4 @@ void irq_handler(void);
 void blink_5(void);
 extern volatile bool pill_dropped;
 void run_eight();
+void lora_log(uint16_t lora_key);

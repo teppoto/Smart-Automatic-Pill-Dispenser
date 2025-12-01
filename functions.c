@@ -137,3 +137,19 @@ void init(void) {
     gpio_set_dir(22, GPIO_OUT);
     gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
 }
+
+void print(char *text) {
+    text[strlen(text)-1] = '\0';
+
+    printf("%s\n", text);
+
+    // Save to eebrom
+
+
+    // Print to loran
+
+}
+
+void lora_log(uint16_t lora_key) {
+
+}
