@@ -84,14 +84,11 @@ void leds_on(bool state) {
 void blink_5(void) {
     for (int i = 0; i < 5; i++) {
         gpio_put(20, true);
-        gpio_put(21, true);
-        gpio_put(22, true);
-        sleep_ms(1000);
+        sleep_ms(250);
         gpio_put(20, false);
-        gpio_put(21, false);
-        gpio_put(22, false);
-        sleep_ms(1000);
+        sleep_ms(250);
     }
+    printf("Pill not dropped\n");
 }
 
 
