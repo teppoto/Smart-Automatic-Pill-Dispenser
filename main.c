@@ -1,7 +1,7 @@
 #include "header.h"
 volatile bool pill_dropped = false;
 
-void main()
+int main()
 {
     // Initialize chosen serial port
     init();
@@ -57,7 +57,7 @@ void main()
                 }
                 pill_dropped = false;
             }
-            if (turns >= 7)
+            if (turns == 7)
             {
                 printf("State 3: Max turns reached, returning to state 1\n");
                 state = 1;

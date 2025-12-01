@@ -78,7 +78,7 @@ void leds_on(bool state) {
         if (state == true) gpio_put(i, true);
         else gpio_put(i, false);
     }
-    sleep_ms(1000);
+    sleep_ms(200);
 }
 
 void blink_5(void) {
@@ -92,9 +92,8 @@ void blink_5(void) {
 }
 
 
-gpio_irq_callback_t irq_handler(void) {
+void irq_handler(uint gpio, uint32_t event) {
     pill_dropped = true;
-    return NULL;
 }
 
 void run_eight() {
@@ -133,7 +132,7 @@ void init(void) {
     gpio_set_dir(20, GPIO_OUT);
     gpio_set_dir(21, GPIO_OUT);
     gpio_set_dir(22, GPIO_OUT);
-    gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, irq_handler());
+    gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
 }
 
 void print(char *text) {
