@@ -92,8 +92,9 @@ void blink_5(void) {
 }
 
 
-void irq_handler(void) {
+gpio_irq_callback_t irq_handler(void) {
     pill_dropped = true;
+    return NULL;
 }
 
 void run_eight() {
@@ -132,7 +133,7 @@ void init(void) {
     gpio_set_dir(20, GPIO_OUT);
     gpio_set_dir(21, GPIO_OUT);
     gpio_set_dir(22, GPIO_OUT);
-    gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
+    gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, irq_handler());
 }
 
 void print(char *text) {

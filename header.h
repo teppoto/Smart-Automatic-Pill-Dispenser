@@ -27,7 +27,7 @@ void calibrate();
 bool pressed(const uint pin);
 void leds_on(bool state);
 void init(void);
-void irq_handler(void);
+gpio_irq_callback_t irq_handler(void);
 void blink_5(void);
 extern volatile bool pill_dropped;
 void run_eight();
