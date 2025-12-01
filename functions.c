@@ -64,9 +64,12 @@ bool pressed(const uint pin) {
             release++;
             press = 0;
         }
-        sleep_ms(1);
+        sleep_ms(5);
     }
-    if(press > release) return true;
+    if(press > release) {
+        while (!gpio_get(pin));
+        return true;
+    }
     else return false;
 }
 

@@ -14,7 +14,6 @@ void main() {
                 leds_on(true);
                 leds_on(false);
                 if (pressed(SW1)) {
-                    while (pressed(SW1));
                     calibrate();
                     leds_on(true);
                     state = 2;
@@ -22,7 +21,6 @@ void main() {
                 break;
             case 2:
                 if (pressed(SW1)) {
-                    while (pressed(SW1));
                     leds_on(false);
                     state = 3;
                     run_eight();
