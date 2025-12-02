@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include <string.h>
+#include <hardware/i2c.h>
+
 
 // Lora defines
 #define LORA_KEY e391bd0f0863fc6a19223e75215a3f83 // Your own lora key
@@ -19,6 +21,15 @@
 
 #define SW1 8
 
+//I2C
+#define I2C_PORT i2c0
+#define DEFAULT_ADDRESS 0x50
+#define MAX_CYCLE 10 //ms
+#define SWITCH_STATE_ADDR 0x00
+#define MOTOR_STATE_ADDR 0x01
+#define TURNING_STATE_ADDR 0x02
+#define PILL_AMOUNT_ADDR 0x03
+#define NEXT_DISPENSE_ADDR 0x04
 
 #define COIL_COUNT 4
 #define MOTOR_SPEED 2
@@ -27,7 +38,6 @@
 #define REDUCTION_GEARING 64
 #define TO_SEC 1000000
 #define DISPENS_TIME 5 // Seconds
-
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();
@@ -47,3 +57,20 @@ float get_sec();
 
 
 void join_network(void);
+
+void lora_log(uint16_t lora_key);
+
+void read_status(uint16_t mem_address, uint8_t *data, size_t bytes);
+void save_status(uint16_t mem_address, uint8_t *data, size_t bytes);
+
+uint8_t read_switch(void);
+void save_switch(uint8_t state);
+
+void save_turns(uint8_t turns);
+uint8_t read_turns(void);
+
+void save_pills(uint8_t amount);
+uint8_t read_pills(void);
+
+void read_dispense(float *value);
+void save_dispense(float next);

@@ -1,75 +1,74 @@
 #include "header.h"
 volatile bool pill_dropped = false;
 
-int main()
-{
-    // Initialize chosen serial port
+int main() {
     init();
     lora_login();
 
-    int state = 1;
     float next_dispens = 0;
-    int turns = 0;
-    int pills = 0;
+    uint8_t state = read_switch();
+    int turns = read_turns();
+    int pills = read_pills();
 
-    while (true)
-    {
-        switch (state)
-        {
-        case 1:
-            printf("State 1: Waiting\n");
-            leds_on(true);
-            leds_on(false);
-            if (pressed(SW1))
-            {
-                calibrate();
+
+    while (true) {
+        switch (state) {
+            case 1:
+                printf("State 1: Waiting\n");
                 leds_on(true);
-                state = 2;
-            }
-            break;
-        case 2:
-            printf("State 2: Waiting to dispense\n");
-            if (pressed(SW1))
-            {
-                turns = 0;
-                pills = 0;
                 leds_on(false);
-                state = 3;
-                run_eight();
-                next_dispens = (float)time_us_64() / TO_SEC + DISPENS_TIME;
-            }
-            break;
-        case 3:
-            // Turn every 30sec
-            if (next_dispens < (float)time_us_64() / TO_SEC)
-            {
-                printf("\nState 3: Dispensing cycle\n");
-                run_eight();
-                turns++;
-                next_dispens = (float)time_us_64() / TO_SEC + DISPENS_TIME;
-                sleep_ms(150);
-                if (!pill_dropped)
-                {
-                    blink_5();
+                if (pressed(SW1)) {
+                    calibrate();
+                    state = 2;
+                    save_switch(state);
                 }
-                else
-                {
-                    printf("State 3: Pill dropped\n");
-                    pills++;
+                break;
+            case 2:
+                printf("State 2: Waiting to dispense\n");
+                leds_on(true);
+                if (pressed(SW1)) {
+                    turns = read_turns();
+                    printf("turns %d\n", turns);
+                    pills = read_pills();
+                    leds_on(false);
+                    state = 3;
+                    save_switch(state);
+                    run_eight();
+                    next_dispens = (float) time_us_64() / TO_SEC + DISPENS_TIME;
                 }
-                pill_dropped = false;
-                printf("Total pills dropped: %d\n", pills);
-            }
-            if (turns == 7)
-            {
-                printf("State 3: Max turns reached, returning to state 1\n");
-                state = 1;
-                if (pills < 7)
-                {
-                    printf("Missing pills! Dropped %d out of 7 pills\n", pills);
+                break;
+            case 3:
+                // Turn every 30sec
+                if (next_dispens < (float) time_us_64() / TO_SEC) {
+                    printf("\nState 3: Dispensing cycle\n");
+                    run_eight();
+                    turns++;
+                    printf("turn %d\n", turns);
+                    save_turns(turns);
+                    next_dispens = (float) time_us_64() / TO_SEC + DISPENS_TIME;
+                    sleep_ms(150);
+                    if (!pill_dropped) {
+                        blink_5();
+                    } else {
+                        printf("State 3: Pill dropped\n");
+                        pills++;
+                        save_pills(pills);
+                    }
+                    pill_dropped = false;
+                    printf("Total pills dropped: %d\n", pills);
                 }
-            }
-            break;
+                if (turns == 7) {
+                    printf("State 3: Max turns reached, returning to state 1\n");
+                    state = 1;
+                    turns = 0;
+                    save_turns(turns);
+                    save_switch(state);
+                    save_pills(0);
+                    if (pills < 7) {
+                        printf("Missing pills! Dropped %d out of 7 pills\n", pills);
+                    }
+                }
+                break;
         }
     }
 }

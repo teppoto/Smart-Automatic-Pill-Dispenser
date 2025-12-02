@@ -112,10 +112,12 @@ void run_eight() {
 void init(void) {
     stdio_init_all();
 
+    //opto
     gpio_init(OPT_FORK);
     gpio_set_dir(OPT_FORK, GPIO_IN);
     gpio_pull_up(OPT_FORK);
 
+    //stepper
     gpio_init(IN1);
     gpio_init(IN2);
     gpio_init(IN3);
@@ -124,20 +126,34 @@ void init(void) {
     gpio_set_dir(IN2, GPIO_OUT);
     gpio_set_dir(IN3, GPIO_OUT);
     gpio_set_dir(IN4, GPIO_OUT);
+
+    //piezo
     gpio_init(27);
     gpio_set_dir(27, GPIO_IN);
     gpio_pull_up(27);
+    gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
+
 
     gpio_init(SW1);
     gpio_pull_up(SW1);
 
+    //leds
     gpio_init(20);
     gpio_init(21);
     gpio_init(22);
     gpio_set_dir(20, GPIO_OUT);
     gpio_set_dir(21, GPIO_OUT);
     gpio_set_dir(22, GPIO_OUT);
-    gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
+
+
+    //i2c
+    i2c_init(i2c0, 100*1000);
+    gpio_set_function(16, GPIO_FUNC_I2C);
+    gpio_set_function(17, GPIO_FUNC_I2C);
+    gpio_pull_up(16);
+    gpio_pull_up(17);
+
+
 
     gpio_set_function(RX_PIN, GPIO_FUNC_UART);
     gpio_set_function(TX_PIN, GPIO_FUNC_UART);
@@ -214,6 +230,65 @@ bool uart_read(char *rx_str, int size, uint wait_time) {
     if (got_value) return true;
     else return false;
 }
+void save_status(uint16_t mem_address, uint8_t *data, size_t bytes) {
+    uint8_t status[bytes+2];
+    status[0] = mem_address >> 8;
+    status[1] = mem_address & 0xFF;
+
+    memcpy(status+2, data, bytes);
+
+    i2c_write_blocking(I2C_PORT, DEFAULT_ADDRESS, status, bytes+2, false);
+    sleep_ms(MAX_CYCLE);
+}
+void read_status(uint16_t mem_address, uint8_t *data, size_t bytes) {
+    int addr_len = 2;
+    uint8_t status[bytes+2];
+    status[0] = mem_address >> 8;
+    status[1] = mem_address & 0xFF;
+
+    i2c_write_blocking(I2C_PORT, DEFAULT_ADDRESS, status, addr_len, true);
+    i2c_read_blocking(I2C_PORT, DEFAULT_ADDRESS, data, bytes, false);
+}
+
+uint8_t read_switch(void) {
+    uint8_t state = 0x00;
+    read_status(SWITCH_STATE_ADDR, &state, 1);
+    return state;
+}
+void save_switch(uint8_t state) {
+    save_status(SWITCH_STATE_ADDR, &state, 1);
+}
+
+uint8_t read_turns(void) {
+    uint8_t turns = 0;
+    read_status(MOTOR_STATE_ADDR, &turns, 1);
+    return turns;
+}
+void save_turns(uint8_t turns) {
+    save_status(MOTOR_STATE_ADDR, &turns, 1);
+}
+
+uint8_t read_pills(void) {
+    uint8_t pills = 0;
+    read_status(PILL_AMOUNT_ADDR, &pills, 1);
+    return pills;
+}
+
+void save_pills(uint8_t amount) {
+    save_status(PILL_AMOUNT_ADDR, &amount, 1);
+}
+
+void save_dispense(float next) {
+    uint size = sizeof(float) + 2;
+    uint8_t data[size];
+    data[0] = NEXT_DISPENSE_ADDR >> 8;
+    data[1] = NEXT_DISPENSE_ADDR & 0xFF;
+
+    memcpy(data+2, &next, 4);
+
+    i2c_write_blocking(I2C_PORT, DEFAULT_ADDRESS, data, size, false);
+    sleep_ms(MAX_CYCLE);
+}
 
 bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time) {
     uart_write_blocking(uart1, com, size);
@@ -224,4 +299,16 @@ bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time) {
         printf("Module stopped responding\n");
         return false;
     }
+}
+void read_dispense(float *value) {
+    uint size = sizeof(float);
+    uint8_t data[size];
+    read_status(NEXT_DISPENSE_ADDR, data, 4);
+    memcpy(value, data, sizeof(float));
+}
+
+void reset_eeprom(void) {
+    save_switch(1);
+    save_turns(0);
+
 }
