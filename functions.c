@@ -49,6 +49,11 @@ void calibrate() {
         }
         else if (gpio_get(OPT_FORK) != 0) is_in_fall = false;
     }
+
+    // Center to the hole
+    for (int i = 0; i<110; i++) {
+        turn_one_step(1);
+    }
     average_steps = average_steps / revolusions;
 }
 
@@ -90,6 +95,7 @@ void blink_5(void) {
     }
     printf("Pill not dropped\n");
 }
+
 
 void irq_handler(uint gpio, uint32_t event) {
     pill_dropped = true;
@@ -150,13 +156,72 @@ void print(char *text) {
 
 }
 
-void lora_log(uint16_t lora_key) {
+void lora_log() {
+    char rx_str[STR_LEN];
+
     const char* mode = "AT+MODE=LWOTAA\r\n";
-    const char* key = "AT+KEY=APPKEY, ""\r\n"; //laita oma appkey
+    const char* key = "AT+KEY=APPKEY, e391bd0f0863fc6a19223e75215a3f83\r\n"; //laita oma appkey
     const char* class = "AT+CLASS=A\r\n";
     const char* port = "AT+PORT=8\r\n";
     const char* join = "AT+JOIN\r\n";
     const char* msg = "AT+MSG= "" \r\n";
 
+    if (is_connection_uart()) {
+        uart_write(mode, strlen(mode), rx_str);
+        uart_write(key, strlen(key), rx_str);
+        uart_write(class, strlen(class), rx_str);
+        uart_write(port, strlen(port), rx_str);
+        uart_write(join, strlen(join), rx_str);
+    }
 }
 
+bool is_connection_uart() {
+    int count = 0;
+    char rx_str[STR_LEN];
+    const char connect_com[] = "AT\r\n";
+
+    while (count < 5) {
+        uart_write_blocking(uart1, connect_com, strlen(connect_com));
+        if (uart_read(rx_str, STR_LEN)) {
+            if (strcmp(rx_str, " +AT: OK")) {
+                printf("Connected to LoRa module\n");
+                return true;
+            }
+            printf("Uncorrect response\n");
+        }
+        count++;
+    }
+    printf("Module not responding\n");
+    return false;
+}
+
+bool uart_read(char *rx_str, int size) {
+    int pos = 0;
+    bool got_value = false;
+
+    while (uart_is_readable_within_us(uart1, WAIT_TIME)) {
+        char c = uart_getc(uart1);
+        if (c == '\r' || c == '\n') {
+            rx_str[pos] = '\0';
+            got_value = true;
+        } else {
+            if (pos < size - 1) {
+                rx_str[pos++] = c;
+            }
+        }
+    }
+
+    if (got_value) return true;
+    else return false;
+}
+
+bool uart_write(const char *com, size_t size, char *rx_str) {
+    uart_write_blocking(uart1, com, size);
+    if (uart_read(rx_str, STR_LEN)) {
+        printf("received: %s\n", rx_str);
+        return true;
+    } else {
+        printf("Module stopped responding\n");
+        return false;
+    }
+}
