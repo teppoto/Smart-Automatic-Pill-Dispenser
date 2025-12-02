@@ -21,6 +21,9 @@
 #define REDUCTION_GEARING 64
 #define TO_SEC 1000000
 #define DISPENS_TIME 5 // Seconds
+#define RX_PIN 4
+#define TX_PIN 5
+#define BAUDRATE 9600
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();
@@ -32,3 +35,7 @@ void blink_5(void);
 extern volatile bool pill_dropped;
 void run_eight();
 void lora_log(uint16_t lora_key);
+
+
+
+void join_network(void);

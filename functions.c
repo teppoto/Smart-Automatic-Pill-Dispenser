@@ -91,7 +91,6 @@ void blink_5(void) {
     printf("Pill not dropped\n");
 }
 
-
 void irq_handler(uint gpio, uint32_t event) {
     pill_dropped = true;
 }
@@ -133,6 +132,10 @@ void init(void) {
     gpio_set_dir(21, GPIO_OUT);
     gpio_set_dir(22, GPIO_OUT);
     gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
+
+    gpio_set_function(RX_PIN, GPIO_FUNC_UART);
+    gpio_set_function(TX_PIN, GPIO_FUNC_UART);
+    uart_init(uart1, BAUDRATE);
 }
 
 void print(char *text) {
@@ -148,6 +151,12 @@ void print(char *text) {
 }
 
 void lora_log(uint16_t lora_key) {
+    const char* mode = "AT+MODE=LWOTAA\r\n";
+    const char* key = "AT+KEY=APPKEY, ""\r\n"; //laita oma appkey
+    const char* class = "AT+CLASS=A\r\n";
+    const char* port = "AT+PORT=8\r\n";
+    const char* join = "AT+JOIN\r\n";
+    const char* msg = "AT+MSG= "" \r\n";
 
 }
 
