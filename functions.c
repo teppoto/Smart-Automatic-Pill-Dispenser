@@ -167,11 +167,11 @@ void lora_log() {
     const char* msg = "AT+MSG= "" \r\n";
 
     if (is_connection_uart()) {
-        uart_write(mode, strlen(mode), rx_str);
-        uart_write(key, strlen(key), rx_str);
-        uart_write(class, strlen(class), rx_str);
-        uart_write(port, strlen(port), rx_str);
-        uart_write(join, strlen(join), rx_str);
+        uart_write(mode, strlen(mode), rx_str, DEF_WAIT_TIME);
+        uart_write(key, strlen(key), rx_str, DEF_WAIT_TIME);
+        uart_write(class, strlen(class), rx_str, DEF_WAIT_TIME);
+        uart_write(port, strlen(port), rx_str, DEF_WAIT_TIME);
+        uart_write(join, strlen(join), rx_str, DEF_WAIT_TIME);
     }
 }
 
@@ -182,7 +182,7 @@ bool is_connection_uart() {
 
     while (count < 5) {
         uart_write_blocking(uart1, connect_com, strlen(connect_com));
-        if (uart_read(rx_str, STR_LEN)) {
+        if (uart_read(rx_str, STR_LEN, DEF_WAIT_TIME)) {
             if (strcmp(rx_str, " +AT: OK")) {
                 printf("Connected to LoRa module\n");
                 return true;
@@ -195,11 +195,11 @@ bool is_connection_uart() {
     return false;
 }
 
-bool uart_read(char *rx_str, int size) {
+bool uart_read(char *rx_str, int size, uint wait_time) {
     int pos = 0;
     bool got_value = false;
 
-    while (uart_is_readable_within_us(uart1, WAIT_TIME)) {
+    while (uart_is_readable_within_us(uart1, wait_time)) {
         char c = uart_getc(uart1);
         if (c == '\r' || c == '\n') {
             rx_str[pos] = '\0';
@@ -215,9 +215,9 @@ bool uart_read(char *rx_str, int size) {
     else return false;
 }
 
-bool uart_write(const char *com, size_t size, char *rx_str) {
+bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time) {
     uart_write_blocking(uart1, com, size);
-    if (uart_read(rx_str, STR_LEN)) {
+    if (uart_read(rx_str, STR_LEN, wait_time)) {
         printf("received: %s\n", rx_str);
         return true;
     } else {

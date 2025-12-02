@@ -4,7 +4,7 @@
 
 // Lora defines
 #define LORA_KEY e391bd0f0863fc6a19223e75215a3f83 // Your own lora key
-#define WAIT_TIME 500000 // In 500000us = 500ms
+#define DEF_WAIT_TIME 500000 // In 500000us = 500ms
 #define RX_PIN 4
 #define TX_PIN 5
 #define BAUDRATE 9600
@@ -40,8 +40,8 @@ extern volatile bool pill_dropped;
 void run_eight();
 void lora_login();
 bool is_connection_uart();
-bool uart_read(char *rx_str, int size);
-bool uart_write(const char *com, size_t size, char *rx_str);
+bool uart_read(char *rx_str, int size, uint wait_time);
+bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time);
 
 
 void join_network(void);
