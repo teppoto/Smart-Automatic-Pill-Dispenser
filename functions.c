@@ -156,7 +156,7 @@ void print(char *text) {
 
 }
 
-void lora_log() {
+void lora_login() {
     char rx_str[STR_LEN];
 
     const char* mode = "AT+MODE=LWOTAA\r\n";

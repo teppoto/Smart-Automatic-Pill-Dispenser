@@ -5,6 +5,7 @@ int main()
 {
     // Initialize chosen serial port
     init();
+    lora_login();
 
     int state = 1;
     float next_dispens = 0;
