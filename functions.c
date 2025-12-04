@@ -191,7 +191,7 @@ void lora_login() {
     bool connected = false;
     int state = 1;
 
-    //testaamista varten
+    //testaamista varten, ei finaaliversioon
     /*uart_write(mode, strlen(mode), rx_str, DEF_WAIT_TIME);
     uart_write(key, strlen(key), rx_str, DEF_WAIT_TIME);
     uart_write(class, strlen(class), rx_str, DEF_WAIT_TIME);
