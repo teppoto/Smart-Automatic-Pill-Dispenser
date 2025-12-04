@@ -3,7 +3,8 @@ volatile bool pill_dropped = false;
 
 int main() {
     init();
-    lora_login();
+    lora_login(); //Requires that a connection is made until it moves on from here
+    send_lora(1);
 
     float next_dispens = 0;
     uint8_t state = read_switch();
@@ -20,6 +21,7 @@ int main() {
                     calibrate();
                     state = 2;
                     save_switch(state);
+                    send_lora(2);
                 }
                 break;
             case 2:
@@ -32,6 +34,7 @@ int main() {
                     leds_on(false);
                     state = 3;
                     save_switch(state);
+                    send_lora(3);
                     run_eight();
                     next_dispens = (float) time_us_64() / TO_SEC + DISPENS_TIME;
                 }
@@ -48,10 +51,12 @@ int main() {
                     sleep_ms(150);
                     if (!pill_dropped) {
                         blink_5();
+                        send_lora(5);
                     } else {
                         printf("State 3: Pill dropped\n");
                         pills++;
                         save_pills(pills);
+                        send_lora(4);
                     }
                     pill_dropped = false;
                     printf("Total pills dropped: %d\n", pills);

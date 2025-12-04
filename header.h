@@ -7,7 +7,7 @@
 // Lora defines
 #define LORA_KEY e391bd0f0863fc6a19223e75215a3f83 // Your own lora key
 #define DEF_WAIT_TIME 200000 // In 100000us = 100ms,
-#define JOIN_WAIT_TIME 2000000 //
+#define JOIN_WAIT_TIME 25000000 //25 seconds
 #define RX_PIN 4
 #define TX_PIN 5
 #define BAUDRATE 9600
@@ -75,3 +75,5 @@ uint8_t read_pills(void);
 
 void read_dispense(float *value);
 void save_dispense(float next);
+
+void send_lora(int state);

@@ -1,3 +1,5 @@
+#include <sys/unistd.h>
+
 #include "header.h"
 static const int step[8][COIL_COUNT] = {
     {1, 0, 0, 0},
@@ -176,17 +178,19 @@ void lora_login() {
     char rx_str[STR_LEN];
 
     const char* mode = "AT+MODE=LWOTAA\r\n";
-    const char* key = "AT+KEY=APPKEY, 2B7E151628AED2A6ABF7158809CF4F3C\r\n"; //laita oma appkey
+    const char* key = "AT+KEY=APPKEY, 9682904667b101dfbc0863b13d732985\r\n"; //laita oma appkey
     const char* class = "AT+CLASS=A\r\n";
     const char* port = "AT+PORT=8\r\n";
     const char* join = "AT+JOIN\r\n";
-    const char* msg = "AT+MSG= "" \r\n";
 
     const char* mode_response = "+MODE: LWOTAA";
     const char* key_response = "+KEY: APPKEY";
     const char* class_response = "";
     const char* port_response = "+PORT: 8";
-    const char* join_response = "+JOIN: Done";
+    const char* join_start = "+JOIN: Start";
+    const char* join_normal = "+JOIN: NORMAL";
+    const char* join_net = "+JOIN: NetID";
+    const char* join_done = "+JOIN: Done";
     bool attempt;
     bool connected = false;
     int state = 1;
@@ -196,7 +200,7 @@ void lora_login() {
     uart_write(key, strlen(key), rx_str, DEF_WAIT_TIME);
     uart_write(class, strlen(class), rx_str, DEF_WAIT_TIME);
     uart_write(port, strlen(port), rx_str, DEF_WAIT_TIME);
-    uart_write(join, strlen(join), rx_str, DEF_WAIT_TIME);*/
+    uart_write(join, strlen(join), rx_str, JOIN_WAIT_TIME);*/
 
 while (!connected) {
     if (!is_connection_uart())
@@ -260,18 +264,48 @@ while (!connected) {
             break;
         case 5:
             attempt = uart_write(join, strlen(join), rx_str, JOIN_WAIT_TIME);
-            if (attempt && strstr(rx_str, join_response))
+            if (attempt && strstr(rx_str, join_done) && !strstr(rx_str, "+JOIN: Join failed"))
             {
                 printf("Lora login successful\n");
                 connected = true;
             }
             else
             {
-                printf("Failed to login to lora\n");
+                printf("Join failed, trying again\n");
                 state = 5;
             }
             break;
         }
+    }
+}
+
+void send_lora(int state)
+{
+    const char* test_msg = "AT+MSG=nt\n\r";
+    const char* calibrate = "AT+MSG=calib\n\r";
+    const char* ready = "AT+MSG=rdy\n\r";
+    const char* spill_dropped = "AT+MSG=pd\n\r";
+    const char* not_pill_dropped = "AT+MSG=-pd\n\r";
+    char rx_str[STR_LEN];
+    //uart_write(test_msg, strlen(test_msg), rx_str, DEF_WAIT_TIME);
+
+    switch (state)
+    {
+    case 1:
+        uart_write(test_msg, strlen(test_msg), rx_str, DEF_WAIT_TIME);
+        break;
+    case 2:
+        uart_write(calibrate, strlen(calibrate), rx_str, DEF_WAIT_TIME);
+        break;
+    case 3:
+        uart_write(ready, strlen(ready), rx_str, DEF_WAIT_TIME);
+        break;
+    case 4:
+        uart_write(spill_dropped, strlen(spill_dropped), rx_str, DEF_WAIT_TIME);
+        break;
+    case 5:
+        uart_write(not_pill_dropped, strlen(not_pill_dropped), rx_str, DEF_WAIT_TIME);
+        break;
     }
 }
 
