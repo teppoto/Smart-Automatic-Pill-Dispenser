@@ -56,7 +56,7 @@ int main() {
                     pill_dropped = false;
                     printf("Total pills dropped: %d\n", pills);
                 }
-                if (turns == 7) {
+                if (turns >= 7) {
                     printf("State 3: Max turns reached, returning to state 1\n");
                     state = 1;
                     turns = 0;
