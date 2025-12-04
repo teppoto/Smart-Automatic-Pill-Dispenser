@@ -176,18 +176,102 @@ void lora_login() {
     char rx_str[STR_LEN];
 
     const char* mode = "AT+MODE=LWOTAA\r\n";
-    const char* key = "AT+KEY=APPKEY, e391bd0f0863fc6a19223e75215a3f83\r\n"; //laita oma appkey
+    const char* key = "AT+KEY=APPKEY, 2B7E151628AED2A6ABF7158809CF4F3C\r\n"; //laita oma appkey
     const char* class = "AT+CLASS=A\r\n";
     const char* port = "AT+PORT=8\r\n";
     const char* join = "AT+JOIN\r\n";
     const char* msg = "AT+MSG= "" \r\n";
 
-    if (is_connection_uart()) {
-        uart_write(mode, strlen(mode), rx_str, DEF_WAIT_TIME);
-        uart_write(key, strlen(key), rx_str, DEF_WAIT_TIME);
-        uart_write(class, strlen(class), rx_str, DEF_WAIT_TIME);
-        uart_write(port, strlen(port), rx_str, DEF_WAIT_TIME);
-        uart_write(join, strlen(join), rx_str, DEF_WAIT_TIME);
+    const char* mode_response = "+MODE: LWOTAA";
+    const char* key_response = "+KEY: APPKEY";
+    const char* class_response = "";
+    const char* port_response = "+PORT: 8";
+    const char* join_response = "+JOIN: Done";
+    bool attempt;
+    bool connected = false;
+    int state = 1;
+
+    //testaamista varten
+    /*uart_write(mode, strlen(mode), rx_str, DEF_WAIT_TIME);
+    uart_write(key, strlen(key), rx_str, DEF_WAIT_TIME);
+    uart_write(class, strlen(class), rx_str, DEF_WAIT_TIME);
+    uart_write(port, strlen(port), rx_str, DEF_WAIT_TIME);
+    uart_write(join, strlen(join), rx_str, DEF_WAIT_TIME);*/
+
+while (!connected) {
+    if (!is_connection_uart())
+    {
+        printf("No connection to UART\n");
+        continue;
+    }
+        switch (state)
+        {
+        case 1:
+            attempt = uart_write(mode, strlen(mode), rx_str, DEF_WAIT_TIME);
+            if (attempt && strstr(rx_str, mode_response))
+            {
+                state = 2;
+                printf("Mode set, going to appkey\n");
+            }
+            else
+            {
+                printf("Failed to set mode\n");
+                state = 1;
+            }
+            break;
+        case 2:
+            attempt = uart_write(key, strlen(key), rx_str, DEF_WAIT_TIME);
+            if (attempt && strstr(rx_str, key_response))
+            {
+                printf("Key set, going to class\n");
+                state = 3;
+            }
+            else
+            {
+                printf("Failed to set key\n");
+                state = 2;
+            }
+            break;
+        case 3:
+            attempt = uart_write(class, strlen(class), rx_str, DEF_WAIT_TIME);
+            if (attempt && strstr(rx_str, class_response))
+            {
+                printf("Class set, going to port\n");
+                state = 4;
+            }
+            else
+            {
+                printf("Failed to set class\n");
+                state = 3;
+            }
+            break;
+        case 4:
+            attempt = uart_write(port, strlen(port), rx_str, DEF_WAIT_TIME);
+            if (attempt && strstr(rx_str, port_response))
+            {
+                printf("Port set, going to join\n");
+                state = 5;
+            }
+            else
+            {
+                printf("Failed to set port\n");
+                state = 4;
+            }
+            break;
+        case 5:
+            attempt = uart_write(join, strlen(join), rx_str, JOIN_WAIT_TIME);
+            if (attempt && strstr(rx_str, join_response))
+            {
+                printf("Lora login successful\n");
+                connected = true;
+            }
+            else
+            {
+                printf("Failed to login to lora\n");
+                state = 5;
+            }
+            break;
+        }
     }
 }
 

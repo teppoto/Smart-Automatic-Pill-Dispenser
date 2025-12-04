@@ -10,7 +10,6 @@ int main() {
     int turns = read_turns();
     int pills = read_pills();
 
-
     while (true) {
         switch (state) {
             case 1:
