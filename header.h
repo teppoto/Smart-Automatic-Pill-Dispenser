@@ -6,7 +6,7 @@
 
 // Lora defines
 #define LORA_KEY e391bd0f0863fc6a19223e75215a3f83 // Your own lora key
-#define DEF_WAIT_TIME 100000 // In 100000us = 100ms
+#define DEF_WAIT_TIME 200000 // In 100000us = 100ms,
 #define JOIN_WAIT_TIME 2000000 //
 #define RX_PIN 4
 #define TX_PIN 5
