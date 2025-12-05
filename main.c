@@ -10,6 +10,9 @@ int main() {
     uint8_t state = read_switch();
     int turns = read_turns();
     int pills = read_pills();
+    int turning = read_turn();
+    if (turning) recalibrate();
+
 
     while (true) {
         switch (state) {
