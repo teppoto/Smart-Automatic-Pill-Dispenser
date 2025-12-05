@@ -13,6 +13,28 @@
 #define BAUDRATE 9600
 #define STR_LEN 255
 
+// enum
+enum LORA
+{
+    BOOT = 1,
+    CALIB = 2,
+    READY = 3,
+    PILL_DROPPED = 4,
+    NOT_DROPPED = 5,
+    EMPTY = 6,
+    OFF_DURING_TURNING = 7
+};
+
+enum LOGIN
+{
+    MODE = 1,
+    KEY = 2,
+    CLASS = 3,
+    PORT = 4,
+    JOIN = 5
+};
+
+
 // MOTOR
 #define OPT_FORK 28
 #define IN1 2
@@ -83,6 +105,6 @@ uint8_t read_turn(void);
 
 void recalibrate();
 
-void send_lora(int state);
+void send_lora(enum LORA state);
 float time_sec();
 void switch_callback(uint gpio, uint32_t event);
