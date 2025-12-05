@@ -76,4 +76,9 @@ uint8_t read_pills(void);
 void read_dispense(float *value);
 void save_dispense(float next);
 
+void save_turning(uint8_t turning);
+uint8_t read_turn(void);
+
+void recalibrate();
+
 void send_lora(int state);

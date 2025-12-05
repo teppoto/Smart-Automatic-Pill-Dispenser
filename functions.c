@@ -31,6 +31,20 @@ void turn_one_step(int dir) {
     sleep_ms(MOTOR_SPEED);
 }
 
+void recalibrate() {
+    uint8_t turns = read_turns();
+    while (gpio_get(OPT_FORK) != 0) { // centering to the hole
+        turn_one_step(-1);
+    }
+    // alignment
+    turn_one_step(115);
+
+    // turning back to the position where the device was turning before the power was cut off
+    for (int i = 0; i < turns; i++) run_eight();
+
+
+}
+
 void calibrate() {
     int revolusions = 0;
     int average_steps = 0;
@@ -58,6 +72,8 @@ void calibrate() {
     }
     average_steps = average_steps / revolusions;
 }
+
+
 
 bool pressed(const uint pin) {
     int press = 0;
@@ -396,6 +412,15 @@ void save_pills(uint8_t amount) {
     save_status(PILL_AMOUNT_ADDR, &amount, 1);
 }
 
+void save_turning(uint8_t turning) {
+    save_status(TURNING_STATE_ADDR, &turning, 1);
+}
+uint8_t read_turn(void) {
+    uint8_t turning = 0;
+    read_status(TURNING_STATE_ADDR, &turning, 1);
+    return turning;
+}
+
 void save_dispense(float next) {
     uint size = sizeof(float) + 2;
     uint8_t data[size];
@@ -425,8 +450,3 @@ void read_dispense(float *value) {
     memcpy(value, data, sizeof(float));
 }
 
-void reset_eeprom(void) {
-    save_switch(1);
-    save_turns(0);
-
-}
