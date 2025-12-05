@@ -98,11 +98,10 @@ bool pressed(const uint pin) {
 }
 
 void leds_on(bool state) {
-    for (int i = 20; i<=22; i++) {
-        if (state == true) gpio_put(i, true);
-        else gpio_put(i, false);
-    }
-    sleep_ms(1000);
+        for (int i = 20; i<=22; i++) {
+            if (state == true) gpio_put(i, true);
+            else gpio_put(i, false);
+        }
 }
 
 void blink_5(void) {
@@ -162,10 +161,6 @@ void init(void) {
     gpio_set_dir(20, GPIO_OUT);
     gpio_set_dir(21, GPIO_OUT);
     gpio_set_dir(22, GPIO_OUT);
-
-    gpio_set_irq_enabled_with_callback(SW1, GPIO_IRQ_EDGE_FALL, true, &switch_callback);
-    // QUEUE
-    queue_init(&events, sizeof(int), 10);
 
 
     //i2c
@@ -468,8 +463,23 @@ float time_sec() {
     return (float) time_us_64() / TO_SEC;
 }
 
-void switch_callback(uint gpio, uint32_t event) {
-    int value = gpio_get(SW1);
-    queue_try_add(&events, &value);
-    printf("whgishgish\n");
+bool blink_loop() {
+    float time = time_sec()+(float)0.8;
+
+    leds_on(true);
+    while (time > time_sec()) {
+        if (pressed(SW1)) {
+            return true;
+        }
+    }
+
+    time = time_sec()+(float)0.8;
+    leds_on(false);
+
+    while (time > time_sec()) {
+        if (pressed(SW1)) {
+            return true;
+        }
+    }
+    return false;
 }

@@ -62,7 +62,6 @@ enum LOGIN
 #define TO_SEC 1000000
 #define DISPENS_TIME 5 // Seconds
 
-static queue_t events;
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();
@@ -107,4 +106,4 @@ void recalibrate();
 
 void send_lora(enum LORA state);
 float time_sec();
-void switch_callback(uint gpio, uint32_t event);
+bool blink_loop();

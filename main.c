@@ -3,7 +3,7 @@ volatile bool pill_dropped = false;
 
 int main() {
     init();
-    lora_login(); //Requires that a connection is made until it moves on from here
+    //lora_login(); //Requires that a connection is made until it moves on from here
     send_lora(BOOT);
 
     float next_dispens = 0;
@@ -19,30 +19,18 @@ int main() {
         switch (state) {
             case 1:
                 printf("State 1: Waiting\n");
-                leds_on(true);
-                leds_on(false);
-                if (queue_is_empty(&events)) {
-                    printf("Queue is empty.\n");
-                }
-                else {
-                    printf("Queue is not empty.\n");
-                }
-                while (queue_try_remove(&events, &value)) {
-                    gpio_set_irq_enabled(SW1, GPIO_IRQ_EDGE_FALL, false);
-                    while (pressed(SW1));
+                if (blink_loop()) {
+                    leds_on(false);
                     calibrate();
                     state = 2;
                     save_switch(state);
                     send_lora(CALIB);
-                    gpio_set_irq_enabled(SW1, GPIO_IRQ_EDGE_FALL, true);
                 }
                 break;
             case 2:
                 printf("State 2: Waiting to dispense\n");
                 leds_on(true);
-                while (queue_try_remove(&events, &value)) {
-                    gpio_set_irq_enabled(SW1, GPIO_IRQ_EDGE_FALL, false);
-                    while (pressed(SW1));
+                if (pressed(SW1)) {
                     turns = read_turns();
                     printf("Preparing\n");
                     pills = read_pills();
@@ -55,7 +43,7 @@ int main() {
                 break;
             case 3:
                 // Turn every 30sec
-                if (next_dispens < time_sec()) {
+                if (next_dispens <= time_sec()) {
                     printf("\nState 3: Dispensing cycle\n");
                     save_turning(1);
                     run_eight();
