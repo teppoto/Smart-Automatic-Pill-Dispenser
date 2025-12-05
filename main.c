@@ -8,13 +8,17 @@ int main() {
 
     float next_dispens = 0;
     read_dispense(&next_dispens);
+    printf("%f\n", next_dispens);
 
     uint8_t state = read_switch();
     int turns = read_turns();
     int pills = read_pills();
     int turning = read_turn();
-    if (turning) recalibrate();
-
+    if (turning)
+    {
+        send_lora(OFF_DURING_TURNING);
+        recalibrate();
+    }
 
     while (true) {
         switch (state) {
@@ -55,6 +59,7 @@ int main() {
                     save_turns(turns);
                     next_dispens = time_sec() + DISPENS_TIME;
                     save_dispense(next_dispens);
+                    printf("CASE 3: %f\n", next_dispens);
                     sleep_ms(150);
                     if (!pill_dropped) {
                         blink_5();
@@ -75,6 +80,7 @@ int main() {
                     save_turns(turns);
                     save_switch(state);
                     save_pills(0);
+                    save_dispense(0);
                     send_lora(EMPTY);
 
                     if (pills < 7) {

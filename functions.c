@@ -70,7 +70,7 @@ void calibrate() {
     }
 
     // Center to the hole
-    for (int i = 0; i<115; i++) {
+    for (int i = 0; i<110; i++) {
         turn_one_step(1);
     }
     average_steps = average_steps / revolusions;
@@ -192,7 +192,7 @@ void lora_login() {
     char rx_str[STR_LEN];
 
     const char* mode = "AT+MODE=LWOTAA\r\n";
-    const char* key = "AT+KEY=APPKEY, e391bd0f0863fc6a19223e75215a3f83\r\n"; //laita oma appkey
+    const char* key = "AT+KEY=APPKEY, 9682904667b101dfbc0863b13d732985\r\n"; //laita oma appkey
     const char* class = "AT+CLASS=A\r\n";
     const char* port = "AT+PORT=8\r\n";
     const char* join = "AT+JOIN\r\n";
@@ -302,7 +302,7 @@ void send_lora(enum LORA state)
     const char* spill_dropped = "AT+MSG=pd\n\r";
     const char* not_pill_dropped = "AT+MSG=-pd\n\r";
     const char* empty = "AT+MSG=empty\n\r";
-    const char* off = "AT+MSG=-dur turning\n\r";
+    const char* off = "AT+MSG=-dur\n\r";
 
 
     char rx_str[STR_LEN];
@@ -311,25 +311,25 @@ void send_lora(enum LORA state)
     switch (state)
     {
     case BOOT:
-        uart_write(test_msg, strlen(test_msg), rx_str, DEF_WAIT_TIME);
+        uart_write(test_msg, strlen(test_msg), rx_str, MSG_WAIT_TIME);
         break;
     case CALIB:
-        uart_write(calibrate, strlen(calibrate), rx_str, DEF_WAIT_TIME);
+        uart_write(calibrate, strlen(calibrate), rx_str, MSG_WAIT_TIME);
         break;
     case READY:
-        uart_write(ready, strlen(ready), rx_str, DEF_WAIT_TIME);
+        uart_write(ready, strlen(ready), rx_str, MSG_WAIT_TIME);
         break;
     case PILL_DROPPED:
-        uart_write(spill_dropped, strlen(spill_dropped), rx_str, DEF_WAIT_TIME);
+        uart_write(spill_dropped, strlen(spill_dropped), rx_str, MSG_WAIT_TIME);
         break;
     case NOT_DROPPED:
-        uart_write(not_pill_dropped, strlen(not_pill_dropped), rx_str, DEF_WAIT_TIME);
+        uart_write(not_pill_dropped, strlen(not_pill_dropped), rx_str, MSG_WAIT_TIME);
         break;
     case EMPTY:
-        uart_write(empty, strlen(empty), rx_str, DEF_WAIT_TIME);
+        uart_write(empty, strlen(empty), rx_str, MSG_WAIT_TIME);
         break;
     case OFF_DURING_TURNING:
-        uart_write(off, strlen(off), rx_str, DEF_WAIT_TIME);
+        uart_write(off, strlen(off), rx_str, MSG_WAIT_TIME);
         break;
     }
 }
@@ -346,7 +346,7 @@ bool is_connection_uart() {
                 //printf("Connected to LoRa module\n");
                 return true;
             }
-            printf("Uncorrect response\n");
+            printf("Incorrect response\n");
         }
         count++;
     }
