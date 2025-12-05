@@ -106,5 +106,8 @@ uint8_t read_turn(void);
 void recalibrate();
 
 void send_lora(enum LORA state);
+
+void read_sinceboot(float *value);
+void save_sinceboot(float next);
 float time_sec();
 bool blink_loop();
