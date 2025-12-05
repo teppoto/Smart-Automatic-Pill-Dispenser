@@ -2,10 +2,10 @@
 #include "pico/stdlib.h"
 #include <string.h>
 #include <hardware/i2c.h>
+#include "pico/util/queue.h"
 
 
 // Lora defines
-#define LORA_KEY e391bd0f0863fc6a19223e75215a3f83 // Your own lora key
 #define DEF_WAIT_TIME 200000 // In 100000us = 100ms,
 #define JOIN_WAIT_TIME 25000000 //25 seconds
 #define RX_PIN 4
@@ -39,6 +39,8 @@
 #define REDUCTION_GEARING 64
 #define TO_SEC 1000000
 #define DISPENS_TIME 5 // Seconds
+
+static queue_t events;
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();
@@ -83,3 +85,4 @@ void recalibrate();
 
 void send_lora(int state);
 float time_sec();
+void switch_callback(uint gpio, uint32_t event);

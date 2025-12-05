@@ -99,7 +99,7 @@ void leds_on(bool state) {
         if (state == true) gpio_put(i, true);
         else gpio_put(i, false);
     }
-    sleep_ms(200);
+    sleep_ms(1000);
 }
 
 void blink_5(void) {
@@ -149,7 +149,6 @@ void init(void) {
     gpio_pull_up(27);
     gpio_set_irq_enabled_with_callback(27, GPIO_IRQ_EDGE_FALL, true, &irq_handler);
 
-
     gpio_init(SW1);
     gpio_pull_up(SW1);
 
@@ -161,6 +160,10 @@ void init(void) {
     gpio_set_dir(21, GPIO_OUT);
     gpio_set_dir(22, GPIO_OUT);
 
+    gpio_set_irq_enabled_with_callback(SW1, GPIO_IRQ_EDGE_FALL, true, &switch_callback);
+    // QUEUE
+    queue_init(&events, sizeof(int), 10);
+
 
     //i2c
     i2c_init(i2c0, 100*1000);
@@ -168,7 +171,6 @@ void init(void) {
     gpio_set_function(17, GPIO_FUNC_I2C);
     gpio_pull_up(16);
     gpio_pull_up(17);
-
 
 
     gpio_set_function(RX_PIN, GPIO_FUNC_UART);
@@ -192,7 +194,7 @@ void lora_login() {
     char rx_str[STR_LEN];
 
     const char* mode = "AT+MODE=LWOTAA\r\n";
-    const char* key = "AT+KEY=APPKEY, 9682904667b101dfbc0863b13d732985\r\n"; //laita oma appkey
+    const char* key = "AT+KEY=APPKEY, e391bd0f0863fc6a19223e75215a3f83\r\n"; //laita oma appkey
     const char* class = "AT+CLASS=A\r\n";
     const char* port = "AT+PORT=8\r\n";
     const char* join = "AT+JOIN\r\n";
@@ -448,9 +450,12 @@ void read_dispense(float *value) {
     memcpy(value, data, sizeof(float));
 }
 
-
-}
-
 float time_sec() {
     return (float) time_us_64() / TO_SEC;
+}
+
+void switch_callback(uint gpio, uint32_t event) {
+    int value = gpio_get(SW1);
+    queue_try_add(&events, &value);
+    printf("whgishgish\n");
 }
