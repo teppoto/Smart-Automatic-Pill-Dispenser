@@ -7,6 +7,8 @@ int main() {
     send_lora(BOOT);
 
     float next_dispens = 0;
+    read_dispense(&next_dispens);
+
     uint8_t state = read_switch();
     int turns = read_turns();
     int pills = read_pills();
@@ -39,6 +41,7 @@ int main() {
                     save_switch(state);
                     send_lora(READY);
                     next_dispens = (float) time_us_64() / TO_SEC + DISPENS_TIME;
+                    save_dispense(next_dispens);
                 }
                 break;
             case 3:
@@ -52,6 +55,7 @@ int main() {
                     printf("turn %d\n", turns);
                     save_turns(turns);
                     next_dispens = (float) time_us_64() / TO_SEC + DISPENS_TIME;
+                    save_dispense(next_dispens);
                     sleep_ms(150);
                     if (!pill_dropped) {
                         blink_5();
