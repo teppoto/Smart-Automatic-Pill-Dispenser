@@ -3,7 +3,7 @@ volatile bool pill_dropped = false;
 
 int main() {
     init();
-    //lora_login(); //Requires that a connection is made until it moves on from here
+    lora_login(); //Requires that a connection is made until it moves on from here
     send_lora(BOOT);
 
     float next_dispens = 0;
