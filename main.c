@@ -5,7 +5,6 @@ int main() {
     init();
     lora_login(); //Requires that a connection is made until it moves on from here
     send_lora(1);
-
     float next_dispens = 0;
     uint8_t state = read_switch();
     int turns = read_turns();
@@ -36,18 +35,18 @@ int main() {
                     save_switch(state);
                     send_lora(3);
                     run_eight();
-                    next_dispens = (float) time_us_64() / TO_SEC + DISPENS_TIME;
+                    next_dispens = time_sec() + DISPENS_TIME;
                 }
                 break;
             case 3:
                 // Turn every 30sec
-                if (next_dispens < (float) time_us_64() / TO_SEC) {
+                if (next_dispens < time_sec()) {
                     printf("\nState 3: Dispensing cycle\n");
                     run_eight();
                     turns++;
                     printf("turn %d\n", turns);
                     save_turns(turns);
-                    next_dispens = (float) time_us_64() / TO_SEC + DISPENS_TIME;
+                    next_dispens = time_sec() + DISPENS_TIME;
                     sleep_ms(150);
                     if (!pill_dropped) {
                         blink_5();
@@ -72,6 +71,9 @@ int main() {
                         printf("Missing pills! Dropped %d out of 7 pills\n", pills);
                     }
                 }
+                break;
+            default:
+                state = 1;
                 break;
         }
     }

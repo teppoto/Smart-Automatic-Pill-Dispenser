@@ -53,7 +53,7 @@ void calibrate() {
     }
 
     // Center to the hole
-    for (int i = 0; i<110; i++) {
+    for (int i = 0; i<115; i++) {
         turn_one_step(1);
     }
     average_steps = average_steps / revolusions;
@@ -178,7 +178,7 @@ void lora_login() {
     char rx_str[STR_LEN];
 
     const char* mode = "AT+MODE=LWOTAA\r\n";
-    const char* key = "AT+KEY=APPKEY, 9682904667b101dfbc0863b13d732985\r\n"; //laita oma appkey
+    const char* key = "AT+KEY=APPKEY, e391bd0f0863fc6a19223e75215a3f83\r\n"; //laita oma appkey
     const char* class = "AT+CLASS=A\r\n";
     const char* port = "AT+PORT=8\r\n";
     const char* join = "AT+JOIN\r\n";
@@ -318,7 +318,7 @@ bool is_connection_uart() {
         uart_write_blocking(uart1, connect_com, strlen(connect_com));
         if (uart_read(rx_str, STR_LEN, DEF_WAIT_TIME)) {
             if (strcmp(rx_str, " +AT: OK")) {
-                printf("Connected to LoRa module\n");
+                //printf("Connected to LoRa module\n");
                 return true;
             }
             printf("Uncorrect response\n");
@@ -429,4 +429,8 @@ void reset_eeprom(void) {
     save_switch(1);
     save_turns(0);
 
+}
+
+float time_sec() {
+    return (float) time_us_64() / TO_SEC;
 }

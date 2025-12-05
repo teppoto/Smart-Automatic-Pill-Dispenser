@@ -77,3 +77,4 @@ void read_dispense(float *value);
 void save_dispense(float next);
 
 void send_lora(int state);
+float time_sec();
