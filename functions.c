@@ -309,6 +309,7 @@ void send_lora(enum LORA state)
     const char* empty = "AT+MSG=empty\n\r";
     const char* off = "AT+MSG=-dur turning\n\r";
 
+
     char rx_str[STR_LEN];
     //uart_write(test_msg, strlen(test_msg), rx_str, DEF_WAIT_TIME);
 

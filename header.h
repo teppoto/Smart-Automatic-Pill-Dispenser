@@ -7,7 +7,7 @@
 
 // Lora defines
 #define DEF_WAIT_TIME 200000 // In 100000us = 100ms,
-#define JOIN_WAIT_TIME 25000000 //25 seconds
+#define JOIN_WAIT_TIME 26000000 //25 seconds
 #define RX_PIN 4
 #define TX_PIN 5
 #define BAUDRATE 9600
