@@ -13,6 +13,7 @@
 #define BAUDRATE 9600
 #define STR_LEN 255
 
+// enum
 enum LORA
 {
     BOOT = 1,
