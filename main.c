@@ -42,7 +42,9 @@ int main() {
                 // Turn every 30sec
                 if (next_dispens < time_sec()) {
                     printf("\nState 3: Dispensing cycle\n");
+                    save_turning(1);
                     run_eight();
+                    save_turning(0);
                     turns++;
                     printf("turn %d\n", turns);
                     save_turns(turns);
@@ -67,6 +69,7 @@ int main() {
                     save_turns(turns);
                     save_switch(state);
                     save_pills(0);
+
                     if (pills < 7) {
                         printf("Missing pills! Dropped %d out of 7 pills\n", pills);
                     }
