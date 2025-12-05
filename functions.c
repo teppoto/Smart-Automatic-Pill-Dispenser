@@ -442,6 +442,32 @@ void save_dispense(float next) {
     sleep_ms(MAX_CYCLE);
 }
 
+void read_dispense(float *value) {
+    uint size = sizeof(float);
+    uint8_t data[size];
+    read_status(NEXT_DISPENSE_ADDR, data, 4);
+    memcpy(value, data, sizeof(float));
+}
+
+void save_sinceboot(float next) {
+    uint size = sizeof(float) + 2;
+    uint8_t data[size];
+    data[0] = NEXT_DISPENSE_ADDR >> 8;
+    data[1] = NEXT_DISPENSE_ADDR & 0xFF;
+
+    memcpy(data+2, &next, 4);
+
+    i2c_write_blocking(I2C_PORT, DEFAULT_ADDRESS, data, size, false);
+    sleep_ms(MAX_CYCLE);
+}
+
+void read_sinceboot(float *value) {
+    uint size = sizeof(float);
+    uint8_t data[size];
+    read_status(, data, 4);
+    memcpy(value, data, sizeof(float));
+}
+
 bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time) {
     uart_write_blocking(uart1, com, size);
     if (uart_read(rx_str, STR_LEN, wait_time)) {
@@ -451,12 +477,6 @@ bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time) {
         printf("Module stopped responding\n");
         return false;
     }
-}
-void read_dispense(float *value) {
-    uint size = sizeof(float);
-    uint8_t data[size];
-    read_status(NEXT_DISPENSE_ADDR, data, 4);
-    memcpy(value, data, sizeof(float));
 }
 
 float time_sec() {
