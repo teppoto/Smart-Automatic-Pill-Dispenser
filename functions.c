@@ -37,7 +37,10 @@ void recalibrate() {
         turn_one_step(-1);
     }
     // alignment
-    turn_one_step(115);
+    //turn_one_step(115);
+    for (int i = 0; i<110; i++) {
+        turn_one_step(-1);
+    }
 
     // turning back to the position where the device was turning before the power was cut off
     for (int i = 0; i < turns; i++) run_eight();
@@ -209,7 +212,7 @@ void lora_login() {
     const char* join_done = "+JOIN: Done";
     bool attempt;
     bool connected = false;
-    int state = 1;
+    enum LOGIN state = MODE;
 
     //testaamista varten, ei finaaliversioon
     /*uart_write(mode, strlen(mode), rx_str, DEF_WAIT_TIME);
@@ -219,6 +222,7 @@ void lora_login() {
     uart_write(join, strlen(join), rx_str, JOIN_WAIT_TIME);*/
 
 while (!connected) {
+
     if (!is_connection_uart())
     {
         printf("No connection to UART\n");
@@ -226,59 +230,59 @@ while (!connected) {
     }
         switch (state)
         {
-        case 1:
+        case MODE:
             attempt = uart_write(mode, strlen(mode), rx_str, DEF_WAIT_TIME);
             if (attempt && strstr(rx_str, mode_response))
             {
-                state = 2;
+                state = KEY;
                 printf("Mode set, going to appkey\n");
             }
             else
             {
                 printf("Failed to set mode\n");
-                state = 1;
+                state = MODE;
             }
             break;
-        case 2:
+        case KEY:
             attempt = uart_write(key, strlen(key), rx_str, DEF_WAIT_TIME);
             if (attempt && strstr(rx_str, key_response))
             {
                 printf("Key set, going to class\n");
-                state = 3;
+                state = CLASS;
             }
             else
             {
                 printf("Failed to set key\n");
-                state = 2;
+                state = KEY;
             }
             break;
-        case 3:
+        case CLASS:
             attempt = uart_write(class, strlen(class), rx_str, DEF_WAIT_TIME);
             if (attempt && strstr(rx_str, class_response))
             {
                 printf("Class set, going to port\n");
-                state = 4;
+                state = PORT;
             }
             else
             {
                 printf("Failed to set class\n");
-                state = 3;
+                state = CLASS;
             }
             break;
-        case 4:
+        case PORT:
             attempt = uart_write(port, strlen(port), rx_str, DEF_WAIT_TIME);
             if (attempt && strstr(rx_str, port_response))
             {
                 printf("Port set, going to join\n");
-                state = 5;
+                state = JOIN;
             }
             else
             {
                 printf("Failed to set port\n");
-                state = 4;
+                state = PORT;
             }
             break;
-        case 5:
+        case JOIN:
             attempt = uart_write(join, strlen(join), rx_str, JOIN_WAIT_TIME);
             if (attempt && strstr(rx_str, join_done) && !strstr(rx_str, "+JOIN: Join failed"))
             {
@@ -288,39 +292,48 @@ while (!connected) {
             else
             {
                 printf("Join failed, trying again\n");
-                state = 5;
+                state = JOIN;
             }
             break;
         }
     }
 }
 
-void send_lora(int state)
+void send_lora(enum LORA state)
 {
-    const char* test_msg = "AT+MSG=nt\n\r";
+    const char* test_msg = "AT+MSG=boot\n\r";
     const char* calibrate = "AT+MSG=calib\n\r";
     const char* ready = "AT+MSG=rdy\n\r";
     const char* spill_dropped = "AT+MSG=pd\n\r";
     const char* not_pill_dropped = "AT+MSG=-pd\n\r";
+    const char* empty = "AT+MSG=empty\n\r";
+    const char* off = "AT+MSG=-dur turning\n\r";
+
     char rx_str[STR_LEN];
     //uart_write(test_msg, strlen(test_msg), rx_str, DEF_WAIT_TIME);
 
     switch (state)
     {
-    case 1:
+    case BOOT:
         uart_write(test_msg, strlen(test_msg), rx_str, DEF_WAIT_TIME);
         break;
-    case 2:
+    case CALIB:
         uart_write(calibrate, strlen(calibrate), rx_str, DEF_WAIT_TIME);
         break;
-    case 3:
+    case READY:
         uart_write(ready, strlen(ready), rx_str, DEF_WAIT_TIME);
         break;
-    case 4:
+    case PILL_DROPPED:
         uart_write(spill_dropped, strlen(spill_dropped), rx_str, DEF_WAIT_TIME);
         break;
-    case 5:
+    case NOT_DROPPED:
         uart_write(not_pill_dropped, strlen(not_pill_dropped), rx_str, DEF_WAIT_TIME);
+        break;
+    case EMPTY:
+        uart_write(empty, strlen(empty), rx_str, DEF_WAIT_TIME);
+        break;
+    case OFF_DURING_TURNING:
+        uart_write(off, strlen(off), rx_str, DEF_WAIT_TIME);
         break;
     }
 }
