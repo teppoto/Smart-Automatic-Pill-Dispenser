@@ -3,14 +3,15 @@ volatile bool pill_dropped = false;
 
 int main() {
     init();
-    //lora_login(); //Requires that a connection is made until it moves on from here
+    lora_login(); //Requires that a connection is made until it moves on from here
     send_lora(BOOT);
 
     float next_dispens = 0;
+    read_dispense(&next_dispens);
+
     uint8_t state = read_switch();
     int turns = read_turns();
     int pills = read_pills();
-    int value = 0;
     int turning = read_turn();
     if (turning) recalibrate();
 
@@ -38,6 +39,7 @@ int main() {
                     state = 3;
                     save_switch(state);
                     send_lora(READY);
+                    save_dispense(next_dispens);
                     next_dispens = time_sec() + DISPENS_TIME;
                 }
                 break;
@@ -52,6 +54,7 @@ int main() {
                     printf("turn %d\n", turns);
                     save_turns(turns);
                     next_dispens = time_sec() + DISPENS_TIME;
+                    save_dispense(next_dispens);
                     sleep_ms(150);
                     if (!pill_dropped) {
                         blink_5();
