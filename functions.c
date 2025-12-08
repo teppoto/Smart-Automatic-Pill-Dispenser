@@ -33,19 +33,28 @@ void turn_one_step(int dir) {
 
 void recalibrate() {
     uint8_t turns = read_turns();
-    while (gpio_get(OPT_FORK) != 0) { // centering to the hole
-        turn_one_step(-1);
+
+    if (gpio_get(OPT_FORK) != 0) {
+        while (gpio_get(OPT_FORK) != 0) { // centering to the hole
+            turn_one_step(-1);
+        }
     }
+    else {
+        while (gpio_get(OPT_FORK) == 0 && turns < 6) { // centering to the hole
+            turn_one_step(1);
+        }
+    }
+
+
     // alignment
     //turn_one_step(115);
-    for (int i = 0; i<110; i++) {
+
+    for (int i = 0; i<CENTER_TO_HOLE; i++) {
         turn_one_step(-1);
     }
 
     // turning back to the position where the device was turning before the power was cut off
     for (int i = 0; i < turns; i++) run_eight();
-
-
 }
 
 void calibrate() {
@@ -58,7 +67,7 @@ void calibrate() {
         turn_one_step(1);
     }
 
-    while (revolusions < 2) {
+    while (revolusions < 1) {
         turn_one_step(1);
         average_steps++;
 
@@ -70,7 +79,7 @@ void calibrate() {
     }
 
     // Center to the hole
-    for (int i = 0; i<110; i++) {
+    for (int i = 0; i<CENTER_TO_HOLE; i++) {
         turn_one_step(1);
     }
     average_steps = average_steps / revolusions;
@@ -192,7 +201,7 @@ void lora_login() {
     char rx_str[STR_LEN];
 
     const char* mode = "AT+MODE=LWOTAA\r\n";
-    const char* key = "AT+KEY=APPKEY, 9682904667b101dfbc0863b13d732985\r\n"; //laita oma appkey
+    const char* key = "AT+KEY=APPKEY, e391bd0f0863fc6a19223e75215a3f83\r\n"; //laita oma appkey
     const char* class = "AT+CLASS=A\r\n";
     const char* port = "AT+PORT=8\r\n";
     const char* join = "AT+JOIN\r\n";
@@ -430,7 +439,7 @@ uint8_t read_turn(void) {
     return turning;
 }
 
-void save_dispense(float next) {
+/*void save_dispense(float next) {
     uint size = sizeof(float) + 2;
     uint8_t data[size];
     data[0] = NEXT_DISPENSE_ADDR >> 8;
@@ -447,25 +456,25 @@ void read_dispense(float *value) {
     uint8_t data[size];
     read_status(NEXT_DISPENSE_ADDR, data, 4);
     memcpy(value, data, sizeof(float));
-}
+}*/
 
-void save_sinceboot(float next) {
-    uint size = sizeof(float) + 2;
+void save_dispence_time(int next) {
+    uint size = sizeof(int) + 2;
     uint8_t data[size];
     data[0] = NEXT_DISPENSE_ADDR >> 8;
     data[1] = NEXT_DISPENSE_ADDR & 0xFF;
 
-    memcpy(data+2, &next, 4);
+    memcpy(data+2, &next, sizeof(int));
 
     i2c_write_blocking(I2C_PORT, DEFAULT_ADDRESS, data, size, false);
     sleep_ms(MAX_CYCLE);
 }
 
-void read_sinceboot(float *value) {
-    uint size = sizeof(float);
+void read_dispence_time(int *value) {
+    uint size = sizeof(int);
     uint8_t data[size];
-    read_status(, data, 4);
-    memcpy(value, data, sizeof(float));
+    read_status(NEXT_DISPENSE_ADDR, data, size);
+    memcpy(value, data, size);
 }
 
 bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time) {
@@ -485,8 +494,8 @@ float time_sec() {
 
 bool blink_loop() {
     float time = time_sec()+(float)0.8;
-
     leds_on(true);
+
     while (time > time_sec()) {
         if (pressed(SW1)) {
             return true;

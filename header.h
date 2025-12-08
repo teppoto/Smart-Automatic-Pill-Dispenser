@@ -61,7 +61,8 @@ enum LOGIN
 #define EIGHT_OF_REVOLUTION 8
 #define REDUCTION_GEARING 64
 #define TO_SEC 1000000
-#define DISPENS_TIME 5 // Seconds
+#define DISPENS_TIME 10 // Seconds
+#define CENTER_TO_HOLE 115
 
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
@@ -107,7 +108,7 @@ void recalibrate();
 
 void send_lora(enum LORA state);
 
-void read_sinceboot(float *value);
-void save_sinceboot(float next);
+void read_dispence_time(int *value);
+void save_dispence_time(int next);
 float time_sec();
 bool blink_loop();

@@ -3,11 +3,9 @@ volatile bool pill_dropped = false;
 
 int main() {
     init();
-    lora_login(); //Requires that a connection is made until it moves on from here
+    //lora_login(); //Requires that a connection is made until it moves on from here
     send_lora(BOOT);
 
-    float next_dispens = 0;
-    read_dispense(&next_dispens);
     uint8_t state = read_switch();
     int turns = read_turns();
     int pills = read_pills();
@@ -17,15 +15,15 @@ int main() {
         send_lora(OFF_DURING_TURNING);
         recalibrate();
     }
-    float boot_time = (float) time_us_64() / TO_SEC;
-    read_sinceboot(&boot_time);
+    int boot_time = 0;
+    read_dispence_time(&boot_time);
+    float next_dispens = (float)boot_time+time_sec();
 
 
     //leds on
     //while loop 200ms katsoo painetaanko
     //leds off
     //while loop 200ms katsoo painetaanko
-
 
     while (true) {
         switch (state) {
@@ -52,38 +50,38 @@ int main() {
                     send_lora(READY);
 
                     next_dispens = time_sec() + DISPENS_TIME;
-                    save_dispense(next_dispens);
                 }
                 break;
             case 3:
                 // Turn every 30sec
-                if (next_dispens <= time_sec()) {
-                    boot_time = (float) time_us_64() / TO_SEC;
-                    save_sinceboot(boot_time);
+                // Saves the time to the next dispense between 0-DISPENSE_TIME
+                save_dispence_time((int)(next_dispens-time_sec()));
+                //printf("Time: %.2f,  Next: %.2f\n", time_sec(), next_dispens);
+                //printf("Boot time: %d\n", (int)(next_dispens-time_sec()+1));
 
-                    if (next_dispens < boot_time) {
-                        printf("\nState 3: Dispensing cycle\n");
-                        save_turning(1);
-                        run_eight();
-                        save_turning(0);
-                        turns++;
-                        printf("turn %d\n", turns);
-                        save_turns(turns);
-                        next_dispens = time_sec() + DISPENS_TIME;
-                        save_dispense(next_dispens);
-                        sleep_ms(150);
-                        if (!pill_dropped) {
-                            blink_5();
-                            send_lora(NOT_DROPPED);
-                        } else {
-                            printf("State 3: Pill dropped\n");
-                            pills++;
-                            save_pills(pills);
-                            send_lora(PILL_DROPPED);
-                        }
-                        pill_dropped = false;
-                        printf("Total pills dropped: %d\n", pills);
+                if (next_dispens <= time_sec()) {
+                    printf("\nState 3: Dispensing cycle\n");
+                    save_turning(1);
+                    run_eight();
+                    next_dispens = time_sec() + DISPENS_TIME;
+                    save_dispence_time(DISPENS_TIME);
+                    save_turning(0);
+                    turns++;
+                    printf("turn %d\n", turns);
+                    save_turns(turns);
+                    sleep_ms(150);
+                    if (!pill_dropped) {
+                        blink_5();
+                        send_lora(NOT_DROPPED);
+                    } else {
+                        printf("State 3: Pill dropped\n");
+                        pills++;
+                        save_pills(pills);
+                        send_lora(PILL_DROPPED);
                     }
+                    pill_dropped = false;
+                    printf("Total pills dropped: %d\n", pills);
+                }
                     if (turns >= 7) {
                         printf("State 3: Max turns reached, returning to state 1\n");
                         state = 1;
@@ -92,17 +90,17 @@ int main() {
                         save_switch(state);
                         save_pills(0);
                         send_lora(EMPTY);
-                        save_sinceboot(0);
+                        save_dispence_time(0);
 
                         if (pills < 7) {
                             printf("Missing pills! Dropped %d out of 7 pills\n", pills);
                         }
                     }
-                    break;
-                    default:
-                    state = 1;
-                    break;
-                }
+
+                break;
+            default:
+                state = 1;
+                break;
         }
     }
 }
