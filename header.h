@@ -7,12 +7,33 @@
 
 // Lora defines
 #define DEF_WAIT_TIME 200000 // In 100000us = 100ms,
-#define JOIN_WAIT_TIME 25000000 //25 seconds
+#define JOIN_WAIT_TIME 10000000 //25 seconds
 #define MSG_WAIT_TIME 5000000 //5 seconds
 #define RX_PIN 4
 #define TX_PIN 5
 #define BAUDRATE 9600
 #define STR_LEN 255
+
+#define MODE_LWOTAA "AT+MODE=LWOTAA\r\n"
+#define APPKEY "AT+KEY=APPKEY,9682904667b101dfbc0863b13d732985\r\n" // set your own appkey, otsolore e391bd0f0863fc6a19223e75215a3f83
+#define CLASS_A "AT+CLASS=A\r\n"
+#define PORT_8 "AT+PORT=8\r\n"
+#define JOIN_START "AT+JOIN\r\n"
+
+#define MODE_RESPONSE "+MODE: LWOTAA"
+#define KEY_RESPONSE "+KEY: APPKEY"
+#define CLASS_RESPONSE ""
+#define PORT_RESPONSE "+PORT: 8"
+#define JOIN_RESPONSE "+JOIN: Done"
+
+#define BOOT_MSG "AT+MSG=boot\n\r"
+#define CALIB_MSG "AT+MSG=calib\n\r"
+#define READY_MSG "AT+MSG=rdy\n\r"
+#define DROPPED_MSG "AT+MSG=pd\n\r"
+#define NOT_DROPPED_MSG "AT+MSG=-pd\n\r"
+#define EMPTY_MSG "AT+MSG=empty\n\r"
+#define OFF_DURING_TURNING_MSG "AT+MSG=-dur\n\r"
+
 
 // enum
 enum LORA
@@ -63,6 +84,10 @@ enum LOGIN
 #define TO_SEC 1000000
 #define DISPENS_TIME 10 // Seconds
 #define CENTER_TO_HOLE 115
+
+#define SINCE_BOOT 0x09
+
+
 
 
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
