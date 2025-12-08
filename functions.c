@@ -32,6 +32,7 @@ void turn_one_step(int dir) {
 }
 
 void recalibrate() {
+    printf("Recalibrating...\n");
     uint8_t turns = read_turns();
 
     if (gpio_get(OPT_FORK) != 0) {
@@ -39,16 +40,18 @@ void recalibrate() {
             turn_one_step(-1);
         }
     }
+    // If power out or reboot happens at the start when in the opt_fork area
     else {
         while (gpio_get(OPT_FORK) == 0 && turns < 6) { // centering to the hole
             turn_one_step(1);
         }
+        while (gpio_get(OPT_FORK) != 0) { // centering to the hole
+            turn_one_step(-1);
+        }
     }
 
-
-    // alignment
+    // alignment to the center of drop
     //turn_one_step(115);
-
     for (int i = 0; i<CENTER_TO_HOLE; i++) {
         turn_one_step(-1);
     }
@@ -58,8 +61,8 @@ void recalibrate() {
 }
 
 void calibrate() {
+    printf("Calibrating...\n");
     int revolusions = 0;
-    int average_steps = 0;
     bool is_in_fall = true;
 
     // Turn to the falling edge
@@ -67,9 +70,8 @@ void calibrate() {
         turn_one_step(1);
     }
 
-    while (revolusions < 1) {
+    while (revolusions < 3) {
         turn_one_step(1);
-        average_steps++;
 
         if (gpio_get(OPT_FORK) == 0 && !is_in_fall) {
             revolusions++;
@@ -78,11 +80,10 @@ void calibrate() {
         else if (gpio_get(OPT_FORK) != 0) is_in_fall = false;
     }
 
-    // Center to the hole
+    // Center to the drop
     for (int i = 0; i<CENTER_TO_HOLE; i++) {
         turn_one_step(1);
     }
-    average_steps = average_steps / revolusions;
 }
 
 bool pressed(const uint pin) {
@@ -107,7 +108,7 @@ bool pressed(const uint pin) {
 }
 
 void leds_on(bool state) {
-        for (int i = 20; i<=22; i++) {
+        for (int i = LED0; i<=LED2; i++) {
             if (state == true) gpio_put(i, true);
             else gpio_put(i, false);
         }
@@ -115,9 +116,9 @@ void leds_on(bool state) {
 
 void blink_5(void) {
     for (int i = 0; i < 5; i++) {
-        gpio_put(20, true);
+        gpio_put(LED0, true);
         sleep_ms(250);
-        gpio_put(20, false);
+        gpio_put(LED0, false);
         sleep_ms(250);
     }
     printf("Pill not dropped\n");
@@ -164,13 +165,10 @@ void init(void) {
     gpio_pull_up(SW1);
 
     //leds
-    gpio_init(20);
-    gpio_init(21);
-    gpio_init(22);
-    gpio_set_dir(20, GPIO_OUT);
-    gpio_set_dir(21, GPIO_OUT);
-    gpio_set_dir(22, GPIO_OUT);
-
+    for (int i = LED0; i<=LED2; i++) {
+        gpio_init(i);
+        gpio_set_dir(i, GPIO_OUT);
+    }
 
     //i2c
     i2c_init(i2c0, 100*1000);
@@ -394,25 +392,6 @@ uint8_t read_turn(void) {
     read_status(TURNING_STATE_ADDR, &turning, 1);
     return turning;
 }
-
-/*void save_dispense(float next) {
-    uint size = sizeof(float) + 2;
-    uint8_t data[size];
-    data[0] = NEXT_DISPENSE_ADDR >> 8;
-    data[1] = NEXT_DISPENSE_ADDR & 0xFF;
-
-    memcpy(data+2, &next, 4);
-
-    i2c_write_blocking(I2C_PORT, DEFAULT_ADDRESS, data, size, false);
-    sleep_ms(MAX_CYCLE);
-}
-
-void read_dispense(float *value) {
-    uint size = sizeof(float);
-    uint8_t data[size];
-    read_status(NEXT_DISPENSE_ADDR, data, 4);
-    memcpy(value, data, sizeof(float));
-}*/
 
 void save_dispence_time(int next) {
     uint size = sizeof(int) + 2;

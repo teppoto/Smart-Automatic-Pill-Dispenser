@@ -3,7 +3,7 @@ volatile bool pill_dropped = false;
 
 int main() {
     init();
-    //lora_login(); //Requires that a connection is made until it moves on from here
+    lora_login(); //Requires that a connection is made until it moves on from here
     send_lora(BOOT);
 
     uint8_t state = read_switch();
@@ -52,7 +52,6 @@ int main() {
                     save_turning(1); // saving turning status to eeprom before turning
                     run_eight();
                     save_turning(0);
-
                     next_dispens = time_sec() + DISPENS_TIME;
                     save_dispence_time(DISPENS_TIME);
                     printf("turn %d\n", ++turns);
@@ -70,7 +69,6 @@ int main() {
                     }
                     pill_dropped = false;
                     printf("Total pills dropped: %d\n", pills);
-                }
                     if (turns >= 7) {
                         printf("State 3: Max turns reached, returning to state 1\n");
                         state = 1;
@@ -80,6 +78,7 @@ int main() {
                             printf("Missing pills! Dropped %d out of 7 pills\n", pills);
                         }
                     }
+                }
                 break;
             default:
                 state = 1;

@@ -15,7 +15,7 @@
 #define STR_LEN 255
 
 #define MODE_LWOTAA "AT+MODE=LWOTAA\r\n"
-#define APPKEY "AT+KEY=APPKEY,9682904667b101dfbc0863b13d732985\r\n" // set your own appkey, otsolore e391bd0f0863fc6a19223e75215a3f83
+#define APPKEY "AT+KEY=APPKEY,e391bd0f0863fc6a19223e75215a3f83\r\n" // set your own appkey, otsolore e391bd0f0863fc6a19223e75215a3f83
 #define CLASS_A "AT+CLASS=A\r\n"
 #define PORT_8 "AT+PORT=8\r\n"
 #define JOIN_START "AT+JOIN\r\n"
@@ -41,7 +41,7 @@
 #define IN3 6
 #define IN4 13
 #define COIL_COUNT 4
-#define MOTOR_SPEED 2
+#define MOTOR_SPEED 3
 #define EIGHT_OF_REVOLUTION 8
 #define REDUCTION_GEARING 64
 #define TO_SEC 1000000
@@ -58,9 +58,12 @@
 #define NEXT_DISPENSE_ADDR 0x04
 #define SINCE_BOOT 0x09
 
-#define DISPENS_TIME 5 // Seconds
+#define DISPENS_TIME 30 // Seconds
 #define CENTER_TO_HOLE 115 // alignment
 #define SW1 8
+#define LED0 20
+#define LED1 21
+#define LED2 22
 
 // enum
 enum LORA
@@ -117,9 +120,6 @@ uint8_t read_turns(void);
 
 void save_pills(uint8_t amount);
 uint8_t read_pills(void);
-
-void read_dispense(float *value);
-void save_dispense(float next);
 
 void save_turning(uint8_t turning);
 uint8_t read_turn(void);
