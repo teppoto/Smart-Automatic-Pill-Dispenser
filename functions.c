@@ -468,3 +468,14 @@ bool blink_loop() {
     }
     return false;
 }
+
+
+void reset_values() {
+    uint8_t state = 1;
+    int turns = 0;
+    save_turns(turns);
+    save_switch(state);
+    save_pills(0);
+    send_lora(EMPTY);
+    save_dispence_time(0);
+}

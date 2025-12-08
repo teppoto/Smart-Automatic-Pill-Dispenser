@@ -89,7 +89,6 @@ enum LOGIN
 
 
 
-
 void turn_one_step(int dir); // Dir_right = 1 and Dir_left = -1
 void calibrate();
 bool pressed(const uint pin);
@@ -106,7 +105,7 @@ bool uart_write(const char *com, size_t size, char *rx_str, uint wait_time);
 
 float get_sec();
 
-
+void reset_values();
 void join_network(void);
 
 void lora_log(uint16_t lora_key);
